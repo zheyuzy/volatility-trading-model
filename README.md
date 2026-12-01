@@ -35,3 +35,11 @@ macOS / Linux:
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+
+## Beyond GARCH(1,1)
+
+`volatility_trading_model/har_garch_family.py` adds the models practitioners reach for after plain GARCH:
+
+- **GJR-GARCH (Glosten-Jagannathan-Runkle, 1993)** and **EGARCH (Nelson, 1991)** with Student-t innovations — both capture the leverage effect that symmetric GARCH misses. The news-impact curve is exposed so the asymmetry is visible, not just fitted.
+- **HAR-RV (Corsi, 2009)** — heterogeneous autoregression on daily/weekly/monthly realized variance, the standard benchmark that routinely beats GARCH on QLIKE.
+- **QLIKE loss** for forecast evaluation (robust to noisy realized-variance proxies, unlike MSE).
