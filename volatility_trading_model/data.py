@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import pandas as pd
-import yfinance as yf
+
+from .alpaca_client import get_bars
+
+_TIMEFRAMES = {"1d": "1Day", "1h": "1Hour", "1m": "1Min"}
 
 
 def download_prices(
@@ -10,50 +13,16 @@ def download_prices(
     end: str,
     interval: str = "1d",
 ) -> pd.DataFrame:
-    """
-    Download OHLCV data from Yahoo Finance.
-
-    Parameters
-    ----------
-    ticker:
-        Yahoo Finance symbol, such as "SPY".
-    start, end:
-        ISO-formatted date strings (end is exclusive in yfinance).
-    interval:
-        yfinance interval, usually "1d" for this project.
-
-    Returns
-    -------
-    pandas.DataFrame
-        Indexed by date with Open, High, Low, Close, Adj Close, and Volume
-        where available.
-    """
-    data = yf.download(
-        ticker,
-        start=start,
-        end=end,
-        interval=interval,
-        auto_adjust=False,
-        progress=False,
-        threads=False,
-    )
-
-    if data is None or data.empty:
+    timeframe = _TIMEFRAMES.get(interval, interval)
+    raw = get_bars(ticker, start, end, timeframe=timeframe, adjustment="raw")
+    if raw.empty:
         raise ValueError(f"No data returned for ticker={ticker!r}")
-
-    # Recent yfinance versions may return MultiIndex columns, e.g.
-    # ("Close", "SPY"). Keep only the price field name.
-    if isinstance(data.columns, pd.MultiIndex):
-        data.columns = [
-            column[0] if isinstance(column, tuple) else column
-            for column in data.columns
-        ]
-
-    required = {"Open", "High", "Low", "Close"}
-    missing = required.difference(data.columns)
-    if missing:
-        raise ValueError(f"Missing required columns: {sorted(missing)}")
-
+    adj = get_bars(ticker, start, end, timeframe=timeframe, adjustment="all")
+    data = raw.set_index("timestamp")[["open", "high", "low", "close", "volume"]].copy()
+    data["adj_close"] = adj.set_index("timestamp")["close"]
+    data["adj_close"] = data["adj_close"].fillna(data["close"])
+    data.columns = ["Open", "High", "Low", "Close", "Volume", "Adj Close"]
+    data.index = pd.to_datetime(data.index).tz_localize(None)
     data = data.sort_index()
     data = data[~data.index.duplicated(keep="last")]
     return data.dropna(subset=["Open", "High", "Low", "Close"])

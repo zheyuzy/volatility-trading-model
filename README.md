@@ -2,7 +2,7 @@
 
 A research-oriented Python project that:
 
-- Downloads daily prices with `yfinance`
+- Downloads daily prices with the Alpaca Market Data API
 - Computes close-to-close and Parkinson realized volatility
 - Forecasts one-step-ahead volatility with a rolling GARCH(1,1) (via `arch`)
 - Generates long/short volatility signals from implied versus expected realized volatility
