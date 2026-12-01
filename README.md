@@ -43,3 +43,7 @@ pip install -r requirements.txt
 - **GJR-GARCH (Glosten-Jagannathan-Runkle, 1993)** and **EGARCH (Nelson, 1991)** with Student-t innovations — both capture the leverage effect that symmetric GARCH misses. The news-impact curve is exposed so the asymmetry is visible, not just fitted.
 - **HAR-RV (Corsi, 2009)** — heterogeneous autoregression on daily/weekly/monthly realized variance, the standard benchmark that routinely beats GARCH on QLIKE.
 - **QLIKE loss** for forecast evaluation (robust to noisy realized-variance proxies, unlike MSE).
+
+## BTC sidekick (Deribit)
+
+`btc_sidekick/vrp.py` measures the BTC volatility risk premium directly: DVOL (Deribit's 30-day implied vol index) squared minus trailing realized variance, then backtests a short-variance position that is only on when the premium is positive, net of costs. It also compares HAR-RV vs naive realized-variance forecasts (QLIKE) and GARCH/GJR/EGARCH log-likelihoods on BTC daily returns.
